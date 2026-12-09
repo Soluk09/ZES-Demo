@@ -1,0 +1,2027 @@
+/* ZES Zeiterfassung, Klick-Prototyp. Farben aus dem ZES-Logo, hell und dunkel. */
+
+:root {
+  color-scheme: light dark;
+  --schrift: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: Consolas, "Cascadia Mono", Menlo, "Courier New", monospace;
+
+  --hintergrund: #F2F4F6;
+  --box: #FFFFFF;
+  --box-hinterlegt: #F7F9FA;
+  --text: #1D2630;
+  --text-gedaempft: #5B6773;
+  --text-leer: #B3BCC5;
+  --linie: #D7DCE1;
+  --linie-fein: #E8ECEF;
+  --navy: #1E2A38;
+  --primaer: #2F6F98;
+  --primaer-hell: #E2ECF3;
+  --primaer-mittel: #9DC0D9;
+  --warnung: #AD3C14;
+  --warnung-hell: #FBEDE5;
+  --warnung-rand: #F0C8B4;
+  --stopp: #C0461B;
+  --spur: #E8ECEF;
+  --jetzt: #C0461B;
+
+  --knopf-primaer: #2F6F98;
+  --knopf-primaer-hover: #285F83;
+  --knopf-primaer-text: #FFFFFF;
+
+  --chip-grau: #E8ECEF;
+  --chip-grau-text: #5B6773;
+  --segment-bezogen: #1E2A38;
+  /* Schraffur als kleines SVG-Muster (keine Farbverläufe) */
+  --schraffur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%23FFFFFF' stroke-opacity='.8' stroke-width='2'/%3E%3C/svg%3E");
+  --schraffur-laeuft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1l2-2M0 10l10-10M9 11l2-2' stroke='%23FFFFFF' stroke-opacity='.3' stroke-width='3.5'/%3E%3C/svg%3E");
+
+  --ausl-1: #E9F0F5;
+  --ausl-2: #BFD6E6;
+  --ausl-3: #6FA6CB;
+
+  --taet-0: #1E2A38;
+  --taet-1: #2F6F98;
+  --taet-2: #7FA7C4;
+  --taet-3: #A9C6DB;
+  --taet-4: #CFDFEA;
+  --taet-5: #8D99A6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #10151B;
+    --box: #182029;
+    --box-hinterlegt: #1D2630;
+    --text: #E3E8EC;
+    --text-gedaempft: #9AA5B0;
+    --text-leer: #4B5765;
+    --linie: #2C3743;
+    --linie-fein: #232C36;
+    --primaer: #5B9BC6;
+    --primaer-hell: #1D3242;
+    --primaer-mittel: #3D6684;
+    --warnung: #EF8A62;
+    --warnung-hell: #38221A;
+    --warnung-rand: #5E3424;
+    --spur: #26303B;
+    --jetzt: #EF8A62;
+
+    --knopf-primaer: #5B9BC6;
+    --knopf-primaer-hover: #6FA9D0;
+    --knopf-primaer-text: #0E1620;
+
+    --chip-grau: #2C3743;
+    --chip-grau-text: #B4BEC8;
+    --segment-bezogen: #C6D2DD;
+    --schraffur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%2310151B' stroke-opacity='.6' stroke-width='2'/%3E%3C/svg%3E");
+
+    --ausl-1: #1F2A35;
+    --ausl-2: #284459;
+    --ausl-3: #5B93BA;
+
+    --taet-0: #C6D2DD;
+    --taet-1: #5B9BC6;
+    --taet-2: #3E7AA3;
+    --taet-3: #2F5D7D;
+    --taet-4: #26465E;
+    --taet-5: #6F7D8B;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--schrift);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--hintergrund);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+h1, h2, h3, p, ul {
+  margin: 0;
+}
+
+/* Zahlen in Tabellen, Kacheln und Uhren mit gleich breiten Ziffern */
+.tabelle td,
+.zahl:not(th),
+.kachel-wert,
+.gross-zahl,
+.zm-dauer,
+.zeitleiste,
+.saeulen,
+.rechnung-titel {
+  font-variant-numeric: tabular-nums;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primaer);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  vertical-align: -3px;
+}
+
+.icon-klein {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+}
+
+.unsichtbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Rahmen und App. Die App ist ein Container, damit die Handy-Regeln auch im Handy-Rahmen greifen. */
+
+.rahmen {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: var(--hintergrund);
+  container-type: inline-size;
+  container-name: app;
+}
+
+.inhalt {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.seite {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Menüleiste */
+
+.kopf {
+  flex: none;
+  height: 52px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: var(--navy);
+  color: #FFFFFF;
+  position: relative;
+  z-index: 20;
+}
+
+.marke {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+}
+
+.logo {
+  display: block;
+}
+
+.marke-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.marke-demo {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #C9D3DC;
+  background: #34465A;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.navigation {
+  display: flex;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.nav-link {
+  position: relative;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: #C3CDD6;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  color: #FFFFFF;
+}
+
+.nav-link.aktiv {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.nav-link.aktiv::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #5B9BC6;
+}
+
+.benutzer {
+  margin-left: auto;
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
+.benutzer-knopf {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #FFFFFF;
+}
+
+.benutzer-knopf:hover,
+.benutzer-knopf[aria-expanded="true"] {
+  background: #2B3B4E;
+}
+
+.benutzer-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.benutzer-name {
+  font-size: 14px;
+}
+
+.benutzer-rolle {
+  font-size: 11px;
+  color: #9AA5B0;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #5B9BC6;
+  color: #13202C;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Benutzermenü (eines der zwei Elemente mit Schatten) */
+
+.menue {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 270px;
+  padding: 6px;
+  background: var(--box);
+  color: var(--text);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(16, 24, 32, 0.18);
+  z-index: 30;
+}
+
+.menue-titel {
+  padding: 6px 10px 2px;
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.menue-benutzer,
+.menue-eintrag {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+}
+
+.menue-benutzer:hover,
+.menue-eintrag:hover {
+  background: var(--box-hinterlegt);
+}
+
+.menue-benutzer.aktiv {
+  background: var(--primaer-hell);
+}
+
+.menue-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.menue .avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+
+.menue-text small,
+.menue-taste {
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.menue-linie {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--linie-fein);
+}
+
+.menue-hinweis {
+  padding: 5px 10px 6px;
+  font-size: 11px;
+  color: var(--text-gedaempft);
+}
+
+@media (max-width: 720px) {
+  .nur-gross {
+    display: none !important;
+  }
+}
+
+/* Tab-Leiste unten, nur auf schmalen Bildschirmen */
+
+.tabs {
+  flex: none;
+  display: none;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linie);
+  background: var(--box);
+}
+
+.tab {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  color: var(--text-gedaempft);
+  font-size: 11px;
+}
+
+.tab .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.tab span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab.aktiv {
+  color: var(--primaer);
+  font-weight: 600;
+}
+
+/* Seitenkopf */
+
+.seitenkopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.seitenkopf h1 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.untertitel {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-gedaempft);
+}
+
+.seitenkopf-rechts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.auswahl-kopf {
+  width: auto;
+  min-width: 150px;
+}
+
+/* Boxen und Kacheln */
+
+.box {
+  min-width: 0;
+  padding: 16px;
+  background: var(--box);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+}
+
+.box-kopf {
+  margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.box-kopf.mit-linie {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--linie-fein);
+}
+
+.box-kopf h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.box h3 {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.box-info {
+  font-size: 13px;
+  color: var(--text-gedaempft);
+}
+
+.kacheln {
+  display: grid;
+  gap: 12px;
+}
+
+.kacheln-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.kacheln-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kachel {
+  min-width: 0;
+  padding: 14px 14px 12px;
+  background: var(--box);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+}
+
+.kachel-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.kachel-wert {
+  margin: 4px 0 6px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kachel-unten {
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.kachel-warn {
+  background: var(--warnung-hell);
+  border-color: var(--warnung-rand);
+}
+
+.kachel-warn .kachel-label,
+.kachel-warn .kachel-wert,
+.kachel-warn .kachel-unten {
+  color: var(--warnung);
+}
+
+.raster {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.raster-heute {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+}
+
+.raster-7-5 {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.raster-9-4 {
+  grid-template-columns: minmax(0, 9fr) minmax(0, 4fr);
+}
+
+.raster-3-2 {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.spalte {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Knöpfe */
+
+.knopf {
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: var(--box);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.knopf:hover {
+  background: var(--box-hinterlegt);
+}
+
+.knopf:disabled {
+  opacity: 0.45;
+}
+
+.knopf-primaer {
+  background: var(--knopf-primaer);
+  border-color: var(--knopf-primaer);
+  color: var(--knopf-primaer-text);
+}
+
+.knopf-primaer:hover {
+  background: var(--knopf-primaer-hover);
+}
+
+.knopf-primaer:disabled:hover {
+  background: var(--knopf-primaer);
+}
+
+.knopf-stopp {
+  background: var(--stopp);
+  border-color: var(--stopp);
+  color: #FFFFFF;
+}
+
+.knopf-stopp:hover {
+  background: #A93C16;
+}
+
+.knopf-dunkel {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+}
+
+.knopf-dunkel:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.knopf-gefahr {
+  color: var(--warnung);
+}
+
+.knopf-klein {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.knopf-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--text-gedaempft);
+}
+
+.knopf-icon:hover {
+  background: var(--box-hinterlegt);
+  color: var(--text);
+}
+
+.knopf-icon.knopf-rahmen {
+  width: 44px;
+  height: 36px;
+  border-color: var(--linie);
+  background: var(--box);
+  color: var(--text);
+}
+
+.knopfgruppe,
+.knopfreihe {
+  display: flex;
+  gap: 6px;
+}
+
+.knopfreihe {
+  margin-top: 10px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primaer);
+  font-weight: 600;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.abstand-oben {
+  margin-top: 12px;
+}
+
+/* Text */
+
+.gedaempft {
+  color: var(--text-gedaempft);
+}
+
+.klein {
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.bemerkung,
+.erklaerung {
+  font-size: 13px;
+  color: var(--text-gedaempft);
+}
+
+.fussnote {
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.warn-text {
+  color: var(--warnung);
+  font-weight: 600;
+}
+
+.schmal {
+  display: none;
+}
+
+/* Projektfarbe: Quadrat auf der Grundlinie der Schrift */
+.punkt {
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 2px;
+  flex: none;
+  display: inline-block;
+}
+
+.punkt-leer {
+  border: 1.5px solid var(--text-gedaempft);
+}
+
+
+
+.handy {
+  color: var(--text-gedaempft);
+  display: inline-flex;
+}
+
+.anf {
+  display: none;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--primaer-hell);
+  color: var(--primaer);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.7;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.anf-an .anf {
+  display: inline-block;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.chip-blau {
+  background: var(--primaer-hell);
+  color: var(--primaer);
+}
+
+.chip-grau {
+  background: var(--chip-grau);
+  color: var(--chip-grau-text);
+}
+
+.chip-warn {
+  background: var(--warnung-hell);
+  color: var(--warnung);
+}
+
+.chip-rot {
+  background: var(--stopp);
+  color: #FFFFFF;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.legende span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legende-farbe {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  flex: none;
+}
+
+.legende-zwei {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 4px 16px;
+}
+
+/* Meldungen */
+
+.meldung {
+  margin-top: 7px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid var(--warnung-rand);
+  border-radius: 6px;
+  background: var(--warnung-hell);
+  color: var(--warnung);
+  font-size: 13px;
+}
+
+.meldung .icon {
+  margin-top: 1px;
+}
+
+.meldung .artikel {
+  font-weight: 400;
+}
+
+.alles-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primaer);
+  font-size: 13px;
+}
+
+.hinweisliste {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.hinweisliste li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.hinweisliste .icon {
+  margin-top: 1px;
+  color: var(--warnung);
+}
+
+.hinweisliste .artikel {
+  color: var(--text-gedaempft);
+}
+
+.fehlerliste {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--warnung);
+  font-size: 13px;
+}
+
+.fehlerliste:empty {
+  display: none;
+}
+
+.fehlerliste li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#np-fehler {
+  margin-top: 12px;
+}
+
+/* Balken */
+
+.balken {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--spur);
+}
+
+.balken-fuellung {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--primaer);
+}
+
+.balken.warn .balken-fuellung {
+  background: var(--stopp);
+}
+
+.balken-duenn {
+  height: 6px;
+}
+
+.balken-tag {
+  margin: -1px 0 12px;
+}
+
+/* Formulare */
+
+.formular {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.formular-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.feld {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.feld > span {
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.feld.ganz {
+  grid-column: 1 / -1;
+}
+
+.feld.doppelt {
+  grid-column: span 2;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+  background-color: var(--box);
+  color: var(--text);
+}
+
+select.auswahl-kopf {
+  width: auto;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 1px solid var(--primaer);
+  outline-offset: 0;
+  border-color: var(--primaer);
+}
+
+input::placeholder {
+  color: var(--text-gedaempft);
+  opacity: 0.8;
+}
+
+/* Zeitmessung */
+
+.zeitmessung {
+  min-height: 86px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px 26px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #FFFFFF;
+  color-scheme: dark;
+}
+
+.zm-zeit {
+  flex: none;
+}
+
+.zm-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #B7C2CC;
+}
+
+.zm-dauer {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.zm-dauer.aus {
+  color: #6F7D8B;
+}
+
+.zm-mitte {
+  flex: 1;
+  min-width: 0;
+}
+
+.zm-projekt {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.zm-details {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #B7C2CC;
+}
+
+.zm-felder {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.zm-felder .feld > span {
+  color: #B7C2CC;
+}
+
+.zm-felder select {
+  border-color: #3E5064;
+  background-color: #263445;
+  color: #FFFFFF;
+}
+
+.zm-knoepfe {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+
+.zm-knoepfe .knopf-start {
+  min-width: 96px;
+}
+
+.zeitmessung .anf {
+  background: #2D4A63;
+  color: #CFE0EE;
+}
+
+/* Tagesbilanz */
+
+.gross-wert {
+  margin-bottom: 10px;
+}
+
+.gross-wert .gedaempft {
+  font-size: 13px;
+}
+
+.gross-zahl {
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.gross-zahl.mittel {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+
+.pruefliste {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pruefliste li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pruefliste .icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--primaer);
+}
+
+.pruefliste li.warn {
+  color: var(--warnung);
+}
+
+.pruefliste li.warn .icon {
+  color: var(--warnung);
+}
+
+/* Zeitleiste */
+
+.zeitleiste {
+  margin-bottom: 10px;
+  padding-top: 11px;
+}
+
+.zl-spur {
+  position: relative;
+  height: 40px;
+  border-radius: 3px;
+  background: var(--spur);
+}
+
+.zl-balken {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zl-balken.laeuft {
+  background-image: var(--schraffur-laeuft);
+}
+
+.zl-jetzt {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--jetzt);
+}
+
+.zl-jetzt span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-bottom: 1px;
+  color: var(--jetzt);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.zl-stunden {
+  position: relative;
+  height: 16px;
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--text-gedaempft);
+}
+
+.zl-stunden span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.zl-stunden span:first-child {
+  transform: none;
+}
+
+.zl-stunden span:last-child {
+  transform: translateX(-100%);
+}
+
+/* Tabellen */
+
+.tabelle-rahmen {
+  overflow-x: auto;
+}
+
+.tabelle {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabelle th {
+  padding: 8px;
+  border-bottom: 1px solid var(--linie);
+  color: var(--text-gedaempft);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.tabelle td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--linie-fein);
+  vertical-align: middle;
+}
+
+.tabelle tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabelle .zahl {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabelle .mitte {
+  text-align: center;
+}
+
+.tabelle .aktion {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabelle td.leer {
+  color: var(--text-leer);
+}
+
+.tabelle .total {
+  font-weight: 700;
+}
+
+.zeile-laeuft td {
+  background: var(--primaer-hell);
+}
+
+
+
+.tabelle-buchungen td:first-child {
+  white-space: nowrap;
+}
+
+/* Wochenrapport */
+
+.tabelle-rapport {
+  min-width: 600px;
+}
+
+.tabelle-rapport th.spalte-tag {
+  padding: 4px 8px;
+}
+
+.tag-knopf {
+  padding: 3px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-gedaempft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag-knopf:hover {
+  background: var(--box-hinterlegt);
+  color: var(--text);
+}
+
+.tag-knopf.aktiv {
+  background: var(--primaer-hell);
+  color: var(--primaer);
+}
+
+.tag-knopf.warn {
+  color: var(--warnung);
+}
+
+.rapport-label {
+  display: flex;
+  align-items: baseline;
+}
+
+.rapport-label .projekt-nr {
+  font-weight: 600;
+}
+
+.tabelle-rapport tfoot td {
+  border-bottom: 1px solid var(--linie-fein);
+  background: var(--box-hinterlegt);
+}
+
+.tabelle-rapport tfoot tr:last-child td {
+  border-bottom: 1px solid var(--linie);
+}
+
+.fuss-total td {
+  font-weight: 700;
+}
+
+.fuss-gedaempft td,
+.fuss-label {
+  color: var(--text-gedaempft);
+  font-size: 13px;
+}
+
+.tabelle-rapport td.zelle-warn {
+  background: var(--warnung-hell);
+  color: var(--warnung);
+  font-weight: 700;
+}
+
+.pausen-text {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-gedaempft);
+}
+
+.verteilung {
+  display: flex;
+  flex-direction: column;
+}
+
+.verteilung-zeile {
+  height: 24px;
+  display: grid;
+  grid-template-columns: 114px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.verteilung-zeile .zahl {
+  text-align: right;
+}
+
+/* Abwesenheiten */
+
+.segmentbalken {
+  height: 12px;
+  margin: 2px 0 8px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--spur);
+}
+
+.segment {
+  height: 100%;
+  flex: none;
+  border-right: 2px solid var(--box);
+}
+
+.segment-bezogen {
+  background: var(--segment-bezogen);
+}
+
+.segment-geplant {
+  background: var(--primaer);
+}
+
+.segment-beantragt {
+  background: var(--primaer-mittel);
+}
+
+.kalender {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 8px;
+}
+
+.kalender th {
+  padding: 0 0 5px;
+  color: var(--text-gedaempft);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.kalender .kw {
+  width: 30px;
+  color: var(--text-gedaempft);
+  font-size: 11px;
+}
+
+.kalender td {
+  padding: 1.5px;
+  text-align: center;
+}
+
+.kal-tag {
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  line-height: 1.1;
+}
+
+.kal-tag small {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-gedaempft);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kal-frei {
+  color: var(--text-gedaempft);
+}
+
+.kal-feiertag {
+  background: var(--spur);
+  color: var(--text-gedaempft);
+}
+
+.kal-bewilligt {
+  background: var(--primaer-hell);
+  font-weight: 700;
+}
+
+.kal-beantragt {
+  background-color: var(--primaer-hell);
+  background-image: var(--schraffur);
+  font-weight: 700;
+}
+
+.kal-heute {
+  border-color: var(--primaer);
+}
+
+.legende-farbe.kal-bewilligt {
+  background: var(--primaer-mittel);
+}
+
+.legende-farbe.kal-beantragt {
+  background-color: var(--primaer-mittel);
+}
+
+.rechnung {
+  margin: 14px 0 12px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--primaer-hell);
+  font-size: 13px;
+}
+
+.rechnung-titel {
+  margin-bottom: 2px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.rechnung-fehler {
+  color: var(--warnung);
+  font-weight: 700;
+}
+
+.antrag-weg {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+/* Projekte */
+
+.projektkarten {
+  display: grid;
+  gap: 16px;
+}
+
+.projektkarten-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.projektkarten-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.projektkarte {
+  width: 100%;
+  display: block;
+  color: inherit;
+  text-align: left;
+}
+
+.projektkarte:hover {
+  border-color: var(--primaer-mittel);
+}
+
+.projektkarte.aktiv {
+  padding: 15px;
+  border: 2px solid var(--primaer);
+}
+
+.pk-kopf {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pk-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pk-fuss {
+  margin-top: 7px;
+  line-height: 1.2;
+}
+
+.detail-oben {
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.abschnitt {
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--text-gedaempft);
+}
+
+.saeulen {
+  height: 170px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.saeule {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: center;
+}
+
+.saeule-wert {
+  margin-bottom: 3px;
+  overflow: hidden;
+  color: var(--text-gedaempft);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.saeule-balken {
+  min-height: 1px;
+  border-radius: 2px 2px 0 0;
+  background: var(--primaer-mittel);
+}
+
+.saeule.aktuell .saeule-balken {
+  background: var(--primaer);
+}
+
+.saeule-kw {
+  padding-top: 4px;
+  overflow: hidden;
+  border-top: 1px solid var(--linie);
+  color: var(--text-gedaempft);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.balkenliste {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bl-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.bl-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stapelbalken {
+  height: 11px;
+  margin-bottom: 8px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.stapel-teil {
+  height: 100%;
+  flex: none;
+  border-right: 2px solid var(--box);
+}
+
+.stapel-teil:last-child {
+  border-right: 0;
+}
+
+.taet-0 { background: var(--taet-0); }
+.taet-1 { background: var(--taet-1); }
+.taet-2 { background: var(--taet-2); }
+.taet-3 { background: var(--taet-3); }
+.taet-4 { background: var(--taet-4); }
+.taet-5 { background: var(--taet-5); }
+
+.antrag {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--linie-fein);
+  font-size: 13px;
+}
+
+.antrag:first-of-type {
+  padding-top: 0;
+}
+
+.antrag:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.antrag strong {
+  font-size: 14px;
+}
+
+.team-zeile {
+  padding: 4px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+/* Übersicht und Auslastung */
+
+.spalte-verbrauch {
+  width: 28%;
+}
+
+.verbrauch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.verbrauch .balken {
+  flex: 1;
+  min-width: 60px;
+}
+
+.verbrauch .zahl {
+  min-width: 42px;
+  text-align: right;
+}
+
+.tabelle-auslastung td.ausl {
+  padding: 15px 8px;
+  border: 2px solid var(--box);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ausl-1 { background: var(--ausl-1); }
+.ausl-2 { background: var(--ausl-2); }
+
+.ausl-3 {
+  background: var(--ausl-3);
+  color: #13202C;
+}
+
+.ausl-4 {
+  background: var(--stopp);
+  color: #FFFFFF;
+}
+
+.tabelle-auslastung td.ausl-abwesend {
+  background: var(--spur);
+  color: var(--text-gedaempft);
+}
+
+.tabelle-auslastung th.mitte {
+  min-width: 96px;
+}
+
+/* Dialog (das andere Element mit Schatten) */
+
+.dialog-hintergrund {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  padding: 56px 16px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  background: rgba(16, 21, 27, 0.45);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 560px;
+  padding: 20px;
+  border-radius: 8px;
+  background: var(--box);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.dialog h2 {
+  margin-bottom: 16px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.dialog-pruefung {
+  margin-top: 12px;
+}
+
+.dauer-zeile {
+  font-size: 13px;
+}
+
+.dialog-knoepfe {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialog-knoepfe .links {
+  margin-right: auto;
+}
+
+.csv-vorschau {
+  width: 100%;
+  height: 180px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+  background: var(--box-hinterlegt);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+}
+
+/* Hinweis unten in der Mitte, ohne Animation */
+
+.hinweis {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: var(--navy);
+  color: #FFFFFF;
+  text-align: center;
+}
+
+/* Handy-Ansicht auf dem Laptop */
+
+.desktop-knopf {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 100;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #D7DCE1;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #1D2630;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body.handy-ansicht {
+  overflow: hidden;
+  background: #2A313B;
+}
+
+body.handy-ansicht .rahmen {
+  box-sizing: content-box;
+  width: 390px;
+  height: min(824px, calc(100vh - 60px));
+  margin: 20px auto;
+  overflow: hidden;
+  border: 10px solid #0E1217;
+  border-radius: 36px;
+}
+
+/* Mittlere Breite: Spalten untereinander */
+
+@container app (max-width: 900px) {
+  .raster-heute,
+  .raster-7-5,
+  .raster-9-4,
+  .raster-3-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Handy: gleiche Regeln auf dem echten Handy und im Handy-Rahmen */
+
+@container app (max-width: 720px) {
+  .kopf {
+    padding: 0 12px;
+  }
+
+  .navigation,
+  .benutzer-text {
+    display: none;
+  }
+
+  .benutzer-knopf {
+    padding: 5px 6px;
+  }
+
+  .menue {
+    right: -6px;
+  }
+
+  .tabs {
+    display: flex;
+  }
+
+  .seite {
+    padding: 12px 12px 24px;
+    gap: 12px;
+  }
+
+  .seitenkopf {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .raster,
+  .spalte {
+    gap: 12px;
+  }
+
+  .box {
+    padding: 13px;
+  }
+
+  .projektkarte.aktiv {
+    padding: 12px;
+  }
+
+  .breit {
+    display: none;
+  }
+
+  .schmal {
+    display: revert;
+  }
+
+  .kacheln-3,
+  .kacheln-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kachel-wert {
+    font-size: 20px;
+  }
+
+  .zeitmessung {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .zm-zeit {
+    min-width: 0;
+  }
+
+  .zm-dauer {
+    font-size: 40px;
+  }
+
+  .zm-felder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zm-knoepfe .knopf {
+    flex: 1;
+    height: 46px;
+    font-size: 16px;
+  }
+
+  .projektkarten-2,
+  .projektkarten-3,
+  .detail-oben {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabelle-auslastung,
+  .tabelle-monatsdaten,
+  .tabelle-budget {
+    min-width: 640px;
+  }
+
+  .formular-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formular-3 .feld-datum {
+    grid-column: 1 / -1;
+  }
+
+  .dialog-hintergrund {
+    padding: 16px 10px;
+  }
+
+  .dialog {
+    padding: 16px;
+  }
+
+  .dialog-knoepfe {
+    flex-wrap: wrap;
+  }
+
+  .hinweis {
+    bottom: 76px;
+  }
+}
