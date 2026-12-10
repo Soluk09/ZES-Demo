@@ -4,6 +4,7 @@ let Z = null;
 let letzteMinute = null;
 let hinweisTimer = null;
 let zeigerZiel = null;
+let dialogAusloeser = null;
 const el = {};
 
 // Zustand der Oberfläche
@@ -67,7 +68,27 @@ function istSchmal() {
 
 // Zeichnen
 
+// Beim Neuzeichnen wird das fokussierte Element ersetzt. Damit die Bedienung per Tastatur
+// weiterläuft, bekommt danach dasselbe Bedienelement wieder den Fokus.
+function fokusSelektor() {
+  const aktiv = document.activeElement;
+  if (!aktiv || aktiv === document.body || !el.app.contains(aktiv)) return null;
+  if (aktiv.closest('.menue')) return '.benutzer-knopf';
+  if (aktiv.dataset.feld) return '[data-feld="' + CSS.escape(aktiv.dataset.feld) + '"]';
+  if (!aktiv.dataset.aktion) return null;
+  return '[data-aktion="' + CSS.escape(aktiv.dataset.aktion) + '"]'
+    + (aktiv.dataset.wert === undefined ? '' : '[data-wert="' + CSS.escape(aktiv.dataset.wert) + '"]');
+}
+
+function fokusWiederherstellen(selektor) {
+  const aktiv = document.activeElement;
+  if (!selektor || (aktiv && aktiv !== document.body && aktiv.isConnected)) return;
+  const element = el.app.querySelector(selektor);
+  if (element) element.focus({ preventScroll: true });
+}
+
 function zeichnen() {
+  const fokus = fokusSelektor();
   el.app.classList.toggle('anf-an', Z.ui.anforderungen);
   document.body.classList.toggle('handy-ansicht', Z.ui.handy);
   el.desktopKnopf.hidden = !Z.ui.handy;
@@ -75,14 +96,18 @@ function zeichnen() {
   el.tabs.innerHTML = tabsHtml();
   inhaltZeichnen();
   dialogZeichnen();
+  fokusWiederherstellen(fokus);
 }
 
 function kopfZeichnen() {
+  const fokus = fokusSelektor();
   el.kopf.innerHTML = kopfHtml();
+  fokusWiederherstellen(fokus);
 }
 
 // Beim Neuzeichnen derselben Ansicht bleiben die Scroll-Positionen erhalten.
 function inhaltZeichnen() {
+  const fokus = fokusSelektor();
   const ansicht = aktuelleAnsicht();
   const schluessel = Z.ui.benutzer + '/' + ansicht;
   const oben = el.inhalt.scrollTop;
@@ -96,11 +121,16 @@ function inhaltZeichnen() {
     el.inhalt.scrollTop = 0;
   }
   Z.ui.letzteAnsicht = schluessel;
+  fokusWiederherstellen(fokus);
 }
 
 function dialogZeichnen() {
   if (!Z.ui.dialog) {
+    if (!el.dialog.innerHTML) return;
     el.dialog.innerHTML = '';
+    // Nach dem Schliessen zurück zum Knopf, der den Dialog geöffnet hat
+    fokusWiederherstellen(dialogAusloeser);
+    dialogAusloeser = null;
     return;
   }
   el.dialog.innerHTML = '<div class="dialog-hintergrund"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-titel">'
@@ -248,6 +278,7 @@ function buchungBearbeiten(id) {
 }
 
 function dialogOeffnen(dialog) {
+  dialogAusloeser = fokusSelektor();
   Z.ui.dialog = dialog;
   if (Z.ui.menue) {
     Z.ui.menue = false;

@@ -16,7 +16,7 @@ const ICONS = {
   kalender: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   dokumentHaken: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/>',
-  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  download: '<path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/>',
   ordner: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   raster: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   balken: '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-8"/>',
@@ -258,7 +258,7 @@ function zeitmessung(personId) {
 
 function laufzeitBlock(personId, laufend) {
   const text = 'Läuft seit ' + uhrzeit(laufend.von) + (laufend.mobil ? ', gestartet auf dem Handy' : '');
-  return '<div class="zm-zeit"><div class="zm-label">' + text + anf(['FA_07']) + '</div>'
+  return '<div class="zm-zeit"><div class="zm-label">' + text + '</div>'
     + '<div class="zm-dauer" data-live="laufzeit" data-person="' + personId + '">' + laufzeitText(personId) + '</div></div>';
 }
 
@@ -273,7 +273,7 @@ function zeitmessungAus(personId) {
   const gestoppt = meinUi().gestopptUm;
   const status = gestoppt === null ? 'Keine Zeitmessung aktiv' : 'Gestoppt um ' + uhrzeit(gestoppt);
   return '<section class="zeitmessung" aria-label="Zeitmessung">'
-    + '<div class="zm-zeit"><div class="zm-label">' + status + anf(['FA_07']) + '</div><div class="zm-dauer aus">0:00:00</div></div>'
+    + '<div class="zm-zeit"><div class="zm-label">' + status + '</div><div class="zm-dauer aus">0:00:00</div></div>'
     + zeitmessungFelder(personId)
     + '<div class="zm-knoepfe">' + knopf('Start', 'start', { klasse: 'knopf-primaer knopf-start' }) + '</div></section>';
 }
@@ -357,7 +357,7 @@ function zeitleiste(liste, tag) {
   const linie = jetzt === null ? '' : '<div class="zl-jetzt" style="left:' + position(jetzt) + '"><span>' + uhrzeit(jetzt) + '</span></div>';
   let stunden = '';
   for (let stunde = start / 60; stunde <= ende / 60; stunde++) {
-    stunden += '<span style="left:' + position(stunde * 60) + '">' + zweistellig(stunde % 24) + '</span>';
+    stunden += '<span>' + zweistellig(stunde % 24) + '</span>';
   }
   return '<div class="zeitleiste">'
     + '<div class="zl-spur">' + balkenHtml + linie + '</div><div class="zl-stunden">' + stunden + '</div></div>';
@@ -407,7 +407,7 @@ function ansichtWoche() {
     + wochenKacheln(personId, daten, hinweise)
     + wochenrapport(daten)
     + tagesdetails(personId, ui.offenerTag, montag)
-    + '<div class="raster raster-7-5">' + hinweisBox(hinweise, ['FA_06']) + verteilungBox(daten.tage) + '</div>';
+    + '<div class="raster raster-27-19">' + hinweisBox(hinweise, ['FA_06']) + verteilungBox(daten.tage) + '</div>';
 }
 
 function erstesMontag() {
@@ -745,7 +745,7 @@ function ansichtMonat() {
       kachel('Differenz', saldoText(werte.differenz) + ' h', monatText(monat)),
       kachel('Gleitzeitsaldo', saldoText(werte.gleitzeit) + ' h', werte.laufend ? 'Stand jetzt' : 'am Monatsende', { codes: ['FA_10'] })
     ])
-    + '<div class="raster raster-7-5"><div class="spalte">' + wochenBox(personId, monat) + '</div>'
+    + '<div class="raster raster-27-19"><div class="spalte">' + wochenBox(personId, monat) + '</div>'
     + '<div class="spalte">' + visumBox(personId, monat) + hinweisBox(hinweise) + '</div></div>';
 }
 
@@ -786,7 +786,7 @@ function ansichtProjekte() {
   return seitenKopf('Projekte', untertitel)
     + '<div class="projektkarten projektkarten-' + Math.min(projekte.length, 3) + '">'
     + projekte.map(p => projektKarte(p, p === gewaehlt)).join('') + '</div>'
-    + '<div class="raster raster-9-4"><div class="spalte">' + projektDetail(gewaehlt) + '</div>'
+    + '<div class="raster raster-31-14"><div class="spalte">' + projektDetail(gewaehlt) + '</div>'
     + '<div class="spalte">' + offeneAntraegeBox(personId) + abwesendImTeamBox(personId) + '</div></div>';
 }
 
@@ -832,7 +832,7 @@ function wochenSaeulen(buchungen) {
   const max = Math.max(1, ...wochen.map(w => w.minuten));
   return '<div class="saeulen">' + wochen.map(w => '<div class="saeule' + (w.montag === aktuell ? ' aktuell' : '') + '">'
     + '<span class="saeule-wert">' + dauer(w.minuten) + '</span>'
-    + '<div class="saeule-balken" style="height:' + Math.round(w.minuten / max * 120) + 'px"></div>'
+    + '<div class="saeule-balken" style="height:' + Math.round(w.minuten / max * 116) + 'px"></div>'
     + '<span class="saeule-kw">KW ' + kalenderwoche(w.montag) + '</span></div>').join('') + '</div>';
 }
 
@@ -840,8 +840,8 @@ function nachMitarbeitenden(buchungen) {
   const eintraege = summenNach(buchungen, b => b.person);
   if (!eintraege.length) return '<p class="gedaempft">Noch keine Buchungen.</p>';
   const max = eintraege[0][1];
-  return '<div class="balkenliste">' + eintraege.map(([id, minuten]) => '<div class="bl-zeile">'
-    + '<span class="bl-name">' + esc(vollerName(id)) + '</span>' + balken(minuten / max, 'balken-duenn')
+  return '<div class="verteilung">' + eintraege.map(([id, minuten]) => '<div class="verteilung-zeile">'
+    + '<span class="verteilung-name">' + esc(vollerName(id)) + '</span>' + balken(minuten / max)
     + '<span class="zahl">' + dauer(minuten) + '</span></div>').join('') + '</div>';
 }
 
@@ -957,7 +957,7 @@ function ansichtAuslastung() {
   const zeilen = auslastungPersonen().map(p => '<tr><td><div>' + esc(vollerName(p.id)) + '</div><div class="klein">' + esc(p.funktion) + '</div></td>'
     + '<td class="nowrap">' + p.pensum + ' %</td>' + wochen.map(m => auslastungZelle(auslastung(p.id, m))).join('')
     + '<td>' + geplantText(p.id) + '</td></tr>').join('');
-  const fuss = '<p class="fussnote abstand-oben">' + icon('schloss', 'icon-klein') + ' Gründe von Abwesenheiten sind hier nicht sichtbar.</p>';
+  const fuss = '<p class="erklaerung abstand-oben">' + icon('schloss', 'icon-klein') + ' Gründe von Abwesenheiten sind hier nicht sichtbar.</p>';
   return seitenKopf('Auslastung', 'Projektstunden im Verhältnis zur Soll-Arbeitszeit, ' + kwBereichText())
     + box('Mitarbeitende', tabelle(kopf, zeilen, 'tabelle-auslastung', 'auslastung') + fuss, { rechts: legende, codes: ['FA_13'] });
 }
@@ -1003,7 +1003,7 @@ function ansichtMonatsauswertung() {
         { warn: hinweise.length > 0, codes: ['FA_06'] })
     ])
     + monatsdatenBox(zeilen)
-    + '<div class="raster raster-7-5">' + hinweiseAlleBox(hinweise) + uebergabeBox() + '</div>';
+    + '<div class="raster raster-27-19">' + hinweiseAlleBox(hinweise) + uebergabeBox() + '</div>';
 }
 
 function monatsdatenBox(zeilen) {
@@ -1017,7 +1017,7 @@ function monatsdatenBox(zeilen) {
     + '<td class="zahl">' + ferienKonto(person.id).rest + ' T</td>'
     + '<td class="nowrap">' + absenzenText(werte.absenzen) + '</td>'
     + '<td>' + (visum ? chip('visiert') : chip('offen')) + '</td></tr>').join('');
-  const fuss = '<p class="fussnote abstand-oben">Ist inklusive Gutschrift für Abwesenheiten. '
+  const fuss = '<p class="erklaerung abstand-oben">Ist inklusive Gutschrift für Abwesenheiten. '
     + icon('schloss', 'icon-klein') + ' Krankheit und Unfall sieht nur das Personalbüro.</p>';
   return box('Monatsdaten', tabelle(kopf, html, 'tabelle-monatsdaten', 'monatsdaten') + fuss, { codes: ['FA_04'] });
 }
@@ -1063,7 +1063,7 @@ function ansichtAbsenzen() {
 
 function ansichtStammdaten() {
   return seitenKopf('Stammdaten', 'Projekte, Arbeitszeitmodell und Abwesenheitsarten')
-    + '<div class="raster raster-3-2"><div class="spalte">' + projektlisteBox() + '</div>'
+    + '<div class="raster raster-17-11"><div class="spalte">' + projektlisteBox() + '</div>'
     + '<div class="spalte">' + neuesProjektBox() + modellBox() + '</div></div>';
 }
 
@@ -1143,7 +1143,7 @@ function buchungErgebnis(dialog) {
 
 function csvDialogHtml(dialog) {
   return '<h2 id="dialog-titel">CSV ' + monatText(dialog.monat) + '</h2>'
-    + '<p class="gedaempft">Format für den Import in die Lohnbuchhaltung, ein Datensatz pro Person.</p>'
+    + '<p class="erklaerung">Format für den Import in die Lohnbuchhaltung, ein Datensatz pro Person.</p>'
     + '<textarea class="csv-vorschau" readonly wrap="off" spellcheck="false" aria-label="CSV-Vorschau">' + esc(csvFuerMonat(dialog.monat)) + '</textarea>'
     + '<div class="dialog-knoepfe">' + knopf('Schliessen', 'dialog-schliessen') + knopf('Kopieren', 'csv-kopieren')
     + knopf(icon('download') + 'Herunterladen', 'csv-herunterladen', { klasse: 'knopf-primaer' }) + '</div>';
